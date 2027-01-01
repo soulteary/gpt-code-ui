@@ -14,13 +14,13 @@ setup(
     packages=find_packages(),
     package_data={'gpt_code_ui.webapp': ['static/*', 'static/assets/*']},
     install_requires=[
-        'ipykernel>=6,<7',
+        'ipykernel>=6,<8',
         'snakemq>=1,<2',
         'requests>=2,<3',
-        'Flask>=2,<3',
-        'flask-cors>=3,<4',
+        'Flask>=2,<4',
+        'flask-cors>=3,<7',
         'python-dotenv>=0.18,<2',
-        'pandas>=1.3,<2',
+        'pandas>=1.3,<4',
     ],
     entry_points={
         'console_scripts': [

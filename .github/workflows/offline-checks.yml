@@ -1,0 +1,32 @@
+name: Build and check the container
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build locally without publishing
+        run: docker build -f docker/Dockerfile -t local-check .
+      - name: Check bundled frontend and backend offline
+        run: |
+          docker run --rm --network=none --entrypoint python local-check -c '
+          from gpt_code_ui.webapp.main import app, LimitedLengthString
+          from gpt_code_ui.kernel_program.main import app as kernel
+          assert len(kernel.url_map._rules) > 1
+          result = app.test_client().get("/")
+          assert result.status_code == 200 and b"<html" in result.data
+          data = LimitedLengthString(6)
+          for chunk in ["one", "two", "red"]:
+              data.append(chunk)
+          assert data.get_string() == "twored"
+          '
